@@ -2,300 +2,202 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>Portenta C33 RGB Control</title>
   <style>
-    :root {
-      --bg-color: #0f172a;
-      --card-bg: #1e293b;
-      --text-main: #f8fafc;
-      --text-sub: #94a3b8;
-      --primary: #0ea5e9;
-      --danger: #ef4444;
-      --red-color: #dc2626;
-      --blue-color: #2563eb;
-      --btn-off: #334155;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    body {
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      }
-    .card {
-      background-color: var(--card-bg);
-      border-radius: 20px;
-      padding: 28px 24px;
-      width: 100%;
-      max-width: 380px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    header {
-      text-align: center;
-    }
-    h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: var(--text-sub);
-    }
-    .status-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: #64748b;
-      transition: background-color 0.3s ease;
-    }
-    .status-dot.connected {
-      background-color: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
-    }
-    .btn-conn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background-color: var(--primary);
-      transition: all 0.2s ease;
-    }
-    .btn-conn.disconnect {
-      background-color: var(--danger);
-    }
-    .btn-conn:active {
-      transform: scale(0.98);
-    }
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .btn-led {
-      width: 100%;
-      padding: 18px 20px;
-      border: none;
-      border-radius: 14px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: #fff;
-      background-color: var(--btn-off);
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      transition: all 0.25s ease;
-      opacity: 0.5;
-    }
-    .btn-led:not(:disabled) {
-      opacity: 1;
-    }
-    .btn-led:not(:disabled):active {
-      transform: scale(0.98);
-    }
-    .btn-led.active-red {
-      background-color: var(--red-color);
-      box-shadow: 0 0 16px rgba(220, 38, 38, 0.45);
-    }
-    .btn-led.active-blue {
-      background-color: var(--blue-color);
-      box-shadow: 0 0 16px rgba(37, 99, 235, 0.45);
-    }
-    .tag {
-      font-size: 0.8rem;
-      padding: 4px 10px;
-      border-radius: 20px;
-      background: rgba(0, 0, 0, 0.25);
-    }
-    .info {
-      font-size: 0.75rem;
-      text-align: center;
-      color: var(--text-sub);
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #121212; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+    .card { background-color: #1e1e1e; border-radius: 16px; padding: 24px; width: 100%; max-width: 360px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); text-align: center; }
+    h1 { font-size: 1.35rem; margin-bottom: 8px; color: #f0f0f0; }
+    .subtitle { font-size: 0.85rem; color: #888888; margin-bottom: 20px; }
+    .status-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin-bottom: 24px; background-color: #333333; color: #aaaaaa; }
+    .status-connected { background-color: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71; }
+    .status-error { background-color: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; }
+    .btn { display: block; width: 100%; padding: 14px; margin-bottom: 14px; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-connect { background-color: #008184; color: white; margin-bottom: 24px; }
+    .btn-connect.disconnect { background-color: #c0392b; }
+    .btn-red { background-color: #2a2a2a; color: #ff5555; border: 2px solid #ff5555; }
+    .btn-red.active { background-color: #e74c3c; color: white; box-shadow: 0 0 15px rgba(231, 76, 60, 0.6); }
+    .btn-blue { background-color: #2a2a2a; color: #3498db; border: 2px solid #3498db; }
+    .btn-blue.active { background-color: #2980b9; color: white; box-shadow: 0 0 15px rgba(52, 152, 219, 0.6); }
+    .debug-log { margin-top: 15px; font-size: 0.75rem; color: #ff9999; word-break: break-word; min-height: 18px; }
   </style>
 </head>
 <body>
 
   <div class="card">
-    <header>
-      <h1>Portenta C33 RGB</h1>
-      <div class="status-badge">
-        <span class="status-dot" id="statusDot"></span>
-        <span id="statusText">Nicht verbunden</span>
-      </div>
-    </header>
+    <h1>Portenta C33 RGB</h1>
+    <p class="subtitle">BLE Web-App</p>
 
-    <button id="toggleConnBtn" class="btn-conn">Bluetooth verbinden</button>
+    <div id="status" class="status-badge">Nicht verbunden</div>
 
-    <div class="control-group">
-      <button id="btnRed" class="btn-led" disabled>
-        <span>Rote LED</span>
-        <span class="tag" id="tagRed">AUS</span>
-      </button>
+    <button id="btnConnect" class="btn btn-connect">Bluetooth verbinden</button>
 
-      <button id="btnBlue" class="btn-led" disabled>
-        <span>Blaue LED</span>
-        <span class="tag" id="tagBlue">AUS</span>
-      </button>
-    </div>
-
-    <div class="info">
-      Grüne LED blinkt autark im Sekundentakt
-    </div>
+    <button id="btnRed" class="btn btn-red" disabled>Rot: AUS</button>
+    <button id="btnBlue" class="btn btn-blue" disabled>Blau: AUS</button>
+    
+    <div id="debugLog" class="debug-log"></div>
   </div>
 
   <script>
-    const SERVICE_UUID = "19b10000-e8f2-537e-4f6c-d104768a1214";
-    const RED_CHAR_UUID = "19b10001-e8f2-537e-4f6c-d104768a1214";
+    const SERVICE_UUID   = "19b10000-e8f2-537e-4f6c-d104768a1214";
+    const RED_CHAR_UUID  = "19b10001-e8f2-537e-4f6c-d104768a1214";
     const BLUE_CHAR_UUID = "19b10002-e8f2-537e-4f6c-d104768a1214";
-    
+
     let bleDevice = null;
     let redChar = null;
     let blueChar = null;
+
     let redState = 0;
     let blueState = 0;
 
-    const toggleConnBtn = document.getElementById("toggleConnBtn");
-    const statusDot = document.getElementById("statusDot");
-    const statusText = document.getElementById("statusText");
-    const btnRed = document.getElementById("btnRed");
-    const btnBlue = document.getElementById("btnBlue");
-    const tagRed = document.getElementById("tagRed");
-    const tagBlue = document.getElementById("tagBlue");
+    const statusEl   = document.getElementById('status');
+    const debugEl    = document.getElementById('debugLog');
+    const btnConnect = document.getElementById('btnConnect');
+    const btnRed     = document.getElementById('btnRed');
+    const btnBlue    = document.getElementById('btnBlue');
 
-    toggleConnBtn.addEventListener("click", async () => {
-      if (bleDevice && bleDevice.gatt.connected) {
+    function logError(msg) {
+      console.error(msg);
+      debugEl.textContent = msg;
+    }
+
+    function clearLog() {
+      debugEl.textContent = '';
+    }
+
+    btnConnect.addEventListener('click', toggleConnection);
+    btnRed.addEventListener('click', () => toggleLed('red'));
+    btnBlue.addEventListener('click', () => toggleLed('blue'));
+
+    async function toggleConnection() {
+      clearLog();
+      
+      // Falls bereits verbunden -> Trennen ausführen
+      if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+        statusEl.textContent = 'Trenne Verbindung...';
         bleDevice.gatt.disconnect();
-      } else {
-        await connectBle();
+        return;
       }
-    });
 
-    async function connectBle() {
       try {
-        statusText.textContent = "Suche Gerät...";
+        statusEl.textContent = 'Suche Gerät...';
+        statusEl.className = 'status-badge';
+        btnConnect.disabled = true;
+
         bleDevice = await navigator.bluetooth.requestDevice({
-          filters: [{ name: "Portenta_C33_RGB" }],
+          filters: [{ name: 'Portenta_C33_RGB' }],
           optionalServices: [SERVICE_UUID]
         });
 
-        bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
+        bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
 
-        statusText.textContent = "Verbinde...";
+        statusEl.textContent = 'Verbinde...';
         const server = await bleDevice.gatt.connect();
+
+        statusEl.textContent = 'Lade Services...';
         const service = await server.getPrimaryService(SERVICE_UUID);
 
         redChar = await service.getCharacteristic(RED_CHAR_UUID);
-        blueChar = await server.getCharacteristic(BLUE_CHAR_UUID);
+        blueChar = await service.getCharacteristic(BLUE_CHAR_UUID);
 
-        // Aktuellen Status vom Portenta C33 einlesen
-        statusText.textContent = "Lese Status...";
-        try {
-          const redVal = await redChar.readValue();
-          redState = redVal.getUint8(0) !== 0 ? 1 : 0;
-        } catch (e) {
-          console.warn("Konnte Rot nicht lesen:", e);
-          redState = 0;
-        }
+        // 1. ZUERST UI auf verbunden setzen und Buttons freigeben!
+        statusEl.textContent = 'Verbunden mit Portenta';
+        statusEl.className = 'status-badge status-connected';
 
-        try {
-          const blueVal = await blueChar.readValue();
-          blueState = blueVal.getUint8(0) !== 0 ? 1 : 0;
-        } catch (e) {
-          console.warn("Konnte Blau nicht lesen:", e);
-          blueState = 0;
-        }
-
-        // UI auf "Verbunden" und eingelesene Werte aktualisieren
-        statusText.textContent = "Verbunden";
-        statusDot.classList.add("connected");
-        toggleConnBtn.textContent = "Bluetooth trennen";
-        toggleConnBtn.classList.add("disconnect");
+        btnConnect.textContent = 'Bluetooth trennen';
+        btnConnect.classList.add('disconnect');
+        btnConnect.disabled = false;
 
         btnRed.disabled = false;
         btnBlue.disabled = false;
-        updateLedUi();
+
+        // 2. Status schonend im Hintergrund mit kurzer Pause abfragen
+        setTimeout(async () => {
+          if (!bleDevice || !bleDevice.gatt.connected) return;
+          try {
+            if (redChar.properties.read) {
+              const rVal = await redChar.readValue();
+              redState = rVal.getUint8(0) !== 0 ? 1 : 0;
+              updateButtonUi(btnRed, redState, 'Rot');
+            }
+          } catch (e) {
+            console.warn('Rot-Status nicht lesbar:', e);
+          }
+
+          try {
+            if (blueChar.properties.read) {
+              const bVal = await blueChar.readValue();
+              blueState = bVal.getUint8(0) !== 0 ? 1 : 0;
+              updateButtonUi(btnBlue, blueState, 'Blau');
+            }
+          } catch (e) {
+            console.warn('Blau-Status nicht lesbar:', e);
+          }
+        }, 350);
 
       } catch (err) {
-        console.error("BLE Fehler:", err);
+        logError('Fehler: ' + (err.message || err));
         onDisconnected();
       }
     }
 
     function onDisconnected() {
-      statusText.textContent = "Nicht verbunden";
-      statusDot.classList.remove("connected");
-      toggleConnBtn.textContent = "Bluetooth verbinden";
-      toggleConnBtn.classList.remove("disconnect");
+      statusEl.textContent = 'Nicht verbunden';
+      statusEl.className = 'status-badge';
+
+      btnConnect.textContent = 'Bluetooth verbinden';
+      btnConnect.classList.remove('disconnect');
+      btnConnect.disabled = false;
 
       btnRed.disabled = true;
       btnBlue.disabled = true;
-      redChar = null;
-      blueChar = null;
+
       redState = 0;
       blueState = 0;
-      updateLedUi();
+      updateButtonUi(btnRed, 0, 'Rot');
+      updateButtonUi(btnBlue, 0, 'Blau');
+
+      redChar = null;
+      blueChar = null;
     }
 
-    btnRed.addEventListener("click", async () => {
-      if (!redChar) return;
-      const nextState = redState === 1 ? 0 : 1;
+    async function toggleLed(color) {
+      clearLog();
       try {
-        await redChar.writeValue(new Uint8Array([nextState]));
-        redState = nextState;
-        updateLedUi();
+        if (color === 'red' && redChar) {
+          const nextState = redState === 0 ? 1 : 0;
+          await writeChar(redChar, nextState);
+          redState = nextState;
+          updateButtonUi(btnRed, redState, 'Rot');
+        } else if (color === 'blue' && blueChar) {
+          const nextState = blueState === 0 ? 1 : 0;
+          await writeChar(blueChar, nextState);
+          blueState = nextState;
+          updateButtonUi(btnBlue, blueState, 'Blau');
+        }
       } catch (err) {
-        console.error("Fehler beim Schalten von Rot:", err);
+        logError('Sende-Fehler: ' + (err.message || err));
       }
-    });
+    }
 
-    btnBlue.addEventListener("click", async () => {
-      if (!blueChar) return;
-      const nextState = blueState === 1 ? 0 : 1;
-      try {
-        await blueChar.writeValue(new Uint8Array([nextState]));
-        blueState = nextState;
-        updateLedUi();
-      } catch (err) {
-        console.error("Fehler beim Schalten von Blau:", err);
-      }
-    });
-
-    function updateLedUi() {
-      if (redState === 1) {
-        btnRed.classList.add("active-red");
-        tagRed.textContent = "AN";
+    async function writeChar(characteristic, val) {
+      const payload = new Uint8Array([val]);
+      if (characteristic.writeValueWithoutResponse) {
+        await characteristic.writeValueWithoutResponse(payload);
       } else {
-        btnRed.classList.remove("active-red");
-        tagRed.textContent = "AUS";
+        await characteristic.writeValue(payload);
       }
+    }
 
-      if (blueState === 1) {
-        btnBlue.classList.add("active-blue");
-        tagBlue.textContent = "AN";
+    function updateButtonUi(btn, state, colorName) {
+      if (state === 1) {
+        btn.classList.add('active');
+        btn.textContent = colorName + ': AN';
       } else {
-        btnBlue.classList.remove("active-blue");
-        tagBlue.textContent = "AUS";
+        btn.classList.remove('active');
+        btn.textContent = colorName + ': AUS';
       }
     }
   </script>
