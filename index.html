@@ -3,186 +3,195 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portenta C33 RGB Steuerung</title>
+  <title>Portenta C33 RGB Control</title>
   <style>
     :root {
-      --bg: #12151b;
-      --card-bg: #1c222d;
-      --text: #ffffff;
-      --text-muted: #8b9bb4;
-      --primary: #008784;
-      --primary-hover: #00a8a4;
-      --danger: #e63946;
-      --danger-hover: #ff4d5a;
-      --blue-accent: #0077b6;
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --primary: #0ea5e9;
+      --danger: #ef4444;
+      --red-color: #dc2626;
+      --blue-color: #2563eb;
+      --btn-off: #334155;
     }
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
     body {
-      background-color: var(--bg);
-      color: var(--text);
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      padding: 1rem;
-    }
+      padding: 20px;
+      }
     .card {
       background-color: var(--card-bg);
-      border-radius: 1.25rem;
-      padding: 2rem;
+      border-radius: 20px;
+      padding: 28px 24px;
       width: 100%;
       max-width: 380px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    header {
       text-align: center;
     }
     h1 {
       font-size: 1.4rem;
-      margin-bottom: 0.5rem;
-    }
-    .subtitle {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-bottom: 1.5rem;
-    }
-    .subtitle-preview {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-top: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
     }
     .status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 0.5rem 1rem;
-      border-radius: 2rem;
+      gap: 8px;
       font-size: 0.85rem;
-      margin-bottom: 1.5rem;
-      color: var(--text-muted);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-sub);
     }
-    .dot {
+    .status-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: #888;
-      transition: background 0.3s;
+      background-color: #64748b;
+      transition: background-color 0.3s ease;
     }
-    .dot.connected {
-      background: #2ecc71;
-      box-shadow: 0 0 10px #2ecc71;
+    .status-dot.connected {
+      background-color: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
     }
-    .main-btn {
+    .btn-conn {
       width: 100%;
-      padding: 0.9rem;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
       font-size: 1rem;
       font-weight: 600;
-      border: none;
-      border-radius: 0.75rem;
       cursor: pointer;
-      margin-bottom: 1.5rem;
-      transition: all 0.25s ease;
       color: #fff;
-    }
-    .main-btn.connect {
       background-color: var(--primary);
+      transition: all 0.2s ease;
     }
-    .main-btn.connect:hover {
-      background-color: var(--primary-hover);
-    }
-    .main-btn.disconnect {
+    .btn-conn.disconnect {
       background-color: var(--danger);
     }
-    .main-btn.disconnect:hover {
-      background-color: var(--danger-hover);
+    .btn-conn:active {
+      transform: scale(0.98);
     }
-    .btn-group {
+    .control-group {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 14px;
     }
-    .led-btn {
-      padding: 1rem;
-      font-size: 1rem;
-      font-weight: bold;
-      border: 2px solid transparent;
-      border-radius: 0.75rem;
+    .btn-led {
+      width: 100%;
+      padding: 18px 20px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #fff;
+      background-color: var(--btn-off);
       cursor: pointer;
-      background: #2a3240;
-      color: var(--text-muted);
-      transition: all 0.2s ease;
-      opacity: 0.4;
-      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.25s ease;
+      opacity: 0.5;
     }
-    .led-btn.enabled {
+    .btn-led:not(:disabled) {
       opacity: 1;
-      pointer-events: auto;
     }
-    .led-btn.red.active {
-      background: var(--danger);
-      color: #fff;
-      box-shadow: 0 0 15px rgba(230, 57, 70, 0.5);
+    .btn-led:not(:disabled):active {
+      transform: scale(0.98);
     }
-    .led-btn.blue.active {
-      background: var(--blue-accent);
-      color: #fff;
-      box-shadow: 0 0 15px rgba(0, 119, 182, 0.5);
+    .btn-led.active-red {
+      background-color: var(--red-color);
+      box-shadow: 0 0 16px rgba(220, 38, 38, 0.45);
+    }
+    .btn-led.active-blue {
+      background-color: var(--blue-color);
+      box-shadow: 0 0 16px rgba(37, 99, 235, 0.45);
+    }
+    .tag {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .info {
+      font-size: 0.75rem;
+      text-align: center;
+      color: var(--text-sub);
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Portenta C33 RGB</h1>
-    <div class="subtitle">Arduino BLE Steuerung</div>
 
-    <div class="status-badge">
-      <span class="dot" id="statusDot"></span>
-      <span id="statusText">Nicht verbunden</span>
+  <div class="card">
+    <header>
+      <h1>Portenta C33 RGB</h1>
+      <div class="status-badge">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Nicht verbunden</span>
+      </div>
+    </header>
+
+    <button id="toggleConnBtn" class="btn-conn">Bluetooth verbinden</button>
+
+    <div class="control-group">
+      <button id="btnRed" class="btn-led" disabled>
+        <span>Rote LED</span>
+        <span class="tag" id="tagRed">AUS</span>
+      </button>
+
+      <button id="btnBlue" class="btn-led" disabled>
+        <span>Blaue LED</span>
+        <span class="tag" id="tagBlue">AUS</span>
+      </button>
     </div>
 
-    <!-- Ein einziger dynamischer Button für Verbinden & Trennen -->
-    <button id="toggleConnBtn" class="main-btn connect">Bluetooth verbinden</button>
-
-    <div class="btn-group">
-      <button id="btnRed" class="led-btn red">Rot: AUS</button>
-      <button id="btnBlue" class="led-btn blue">Blau: AUS</button>
+    <div class="info">
+      Grüne LED blinkt autark im Sekundentakt
     </div>
   </div>
 
   <script>
-    const SERVICE_UUID  = "19b10000-e8f2-537e-4f6c-d104768a1214";
+    const SERVICE_UUID = "19b10000-e8f2-537e-4f6c-d104768a1214";
     const RED_CHAR_UUID = "19b10001-e8f2-537e-4f6c-d104768a1214";
-    const BLUE_CHAR_UUID= "19b10002-e8f2-537e-4f6c-d104768a1214";
-
+    const BLUE_CHAR_UUID = "19b10002-e8f2-537e-4f6c-d104768a1214";
+    
     let bleDevice = null;
-    let redCharacteristic = null;
-    let blueCharacteristic = null;
-
-    let redState = false;
-    let blueState = false;
+    let redChar = null;
+    let blueChar = null;
+    let redState = 0;
+    let blueState = 0;
 
     const toggleConnBtn = document.getElementById("toggleConnBtn");
-    const statusText = document.getElementById("statusText");
     const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
     const btnRed = document.getElementById("btnRed");
     const btnBlue = document.getElementById("btnBlue");
+    const tagRed = document.getElementById("tagRed");
+    const tagBlue = document.getElementById("tagBlue");
 
     toggleConnBtn.addEventListener("click", async () => {
       if (bleDevice && bleDevice.gatt.connected) {
-        // Wenn verbunden: Trennen ausführen
         bleDevice.gatt.disconnect();
       } else {
-        // Wenn nicht verbunden: Verbindung starten
-        await connectBLE();
+        await connectBle();
       }
     });
 
-    async function connectBLE() {
+    async function connectBle() {
       try {
         statusText.textContent = "Suche Gerät...";
         bleDevice = await navigator.bluetooth.requestDevice({
@@ -190,72 +199,105 @@
           optionalServices: [SERVICE_UUID]
         });
 
-        bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
+        bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
 
         statusText.textContent = "Verbinde...";
         const server = await bleDevice.gatt.connect();
         const service = await server.getPrimaryService(SERVICE_UUID);
 
-        redCharacteristic = await service.getCharacteristic(RED_CHAR_UUID);
-        blueCharacteristic = await service.getCharacteristic(BLUE_CHAR_UUID);
+        redChar = await service.getCharacteristic(RED_CHAR_UUID);
+        blueChar = await server.getCharacteristic(BLUE_CHAR_UUID);
 
-        // UI auf "Verbunden" umschalten
+        // Aktuellen Status vom Portenta C33 einlesen
+        statusText.textContent = "Lese Status...";
+        try {
+          const redVal = await redChar.readValue();
+          redState = redVal.getUint8(0) !== 0 ? 1 : 0;
+        } catch (e) {
+          console.warn("Konnte Rot nicht lesen:", e);
+          redState = 0;
+        }
+
+        try {
+          const blueVal = await blueChar.readValue();
+          blueState = blueVal.getUint8(0) !== 0 ? 1 : 0;
+        } catch (e) {
+          console.warn("Konnte Blau nicht lesen:", e);
+          blueState = 0;
+        }
+
+        // UI auf "Verbunden" und eingelesene Werte aktualisieren
         statusText.textContent = "Verbunden";
         statusDot.classList.add("connected");
-
-        // Button wandelt sich in "Trennen" um
         toggleConnBtn.textContent = "Bluetooth trennen";
-        toggleConnBtn.classList.remove("connect");
         toggleConnBtn.classList.add("disconnect");
 
-        btnRed.classList.add("enabled");
-        btnBlue.classList.add("enabled");
-      } catch (error) {
-        console.error("BLE Fehler:", error);
-        resetUI();
+        btnRed.disabled = false;
+        btnBlue.disabled = false;
+        updateLedUi();
+
+      } catch (err) {
+        console.error("BLE Fehler:", err);
+        onDisconnected();
       }
     }
 
     function onDisconnected() {
-      resetUI();
-    }
-
-    function resetUI() {
-      statusText.textContent = "Nicht verbunden";
       statusText.textContent = "Nicht verbunden";
       statusDot.classList.remove("connected");
-
-      // Button wandelt sich wieder in "Verbinden" um
       toggleConnBtn.textContent = "Bluetooth verbinden";
       toggleConnBtn.classList.remove("disconnect");
-      toggleConnBtn.classList.add("connect");
 
-      redState = false;
-      blueState = false;
-      btnRed.textContent = "Rot: AUS";
-      btnRed.classList.remove("active", "enabled");
-      btnBlue.textContent = "Blau: AUS";
-      btnBlue.classList.remove("active", "enabled");
+      btnRed.disabled = true;
+      btnBlue.disabled = true;
+      redChar = null;
+      blueChar = null;
+      redState = 0;
+      blueState = 0;
+      updateLedUi();
     }
 
     btnRed.addEventListener("click", async () => {
-      if (!redCharacteristic) return;
-      redState = !redState;
-      const val = new Uint8Array([redState ? 1 : 0]);
-      await redCharacteristic.writeValue(val);
-      btnRed.textContent = redState ? "Rot: AN" : "Rot: AUS";
-      btnRed.classList.toggle("active", redState);
+      if (!redChar) return;
+      const nextState = redState === 1 ? 0 : 1;
+      try {
+        await redChar.writeValue(new Uint8Array([nextState]));
+        redState = nextState;
+        updateLedUi();
+      } catch (err) {
+        console.error("Fehler beim Schalten von Rot:", err);
+      }
     });
 
     btnBlue.addEventListener("click", async () => {
-      if (!blueCharacteristic) return;
-      blueState = !blueState;
-      const val = new Uint8Array([blueState ? 1 : 0]);
-      await blueCharacteristic.writeValue(val);
-      btnBlue.textContent = blueState ? "Blau: AN" : "Blau: AUS";
-      btnBlue.classList.toggle("active", blueState);
+      if (!blueChar) return;
+      const nextState = blueState === 1 ? 0 : 1;
+      try {
+        await blueChar.writeValue(new Uint8Array([nextState]));
+        blueState = nextState;
+        updateLedUi();
+      } catch (err) {
+        console.error("Fehler beim Schalten von Blau:", err);
+      }
     });
+
+    function updateLedUi() {
+      if (redState === 1) {
+        btnRed.classList.add("active-red");
+        tagRed.textContent = "AN";
+      } else {
+        btnRed.classList.remove("active-red");
+        tagRed.textContent = "AUS";
+      }
+
+      if (blueState === 1) {
+        btnBlue.classList.add("active-blue");
+        tagBlue.textContent = "AN";
+      } else {
+        btnBlue.classList.remove("active-blue");
+        tagBlue.textContent = "AUS";
+      }
+    }
   </script>
 </body>
 </html>
-
