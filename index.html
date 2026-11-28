@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portenta C33 Steuerung</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --text: #f0f0f0;
+      --text-muted: #888888;
+      --red-off: #4a1515;
+      --red-on: #e53935;
+      --blue-off: #0d2c4d;
+      --blue-on: #1e88e5;
+      --btn-connect: #00897b;
+      --btn-connect-active: #004d40;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .container {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      margin: 0 0 16px 0;
+      font-weight: 600;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      background: #2a2a2a;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      transition: all 0.3s;
+    }
+
+    .status-badge.connected {
+      background: rgba(0, 200, 83, 0.2);
+      color: #00e676;
+    }
+
+    .btn-connect {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--btn-connect);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 24px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-connect:active {
+      transform: scale(0.98);
+      background: var(--btn-connect-active);
+    }
+
+    .btn-connect:disabled {
+      background: #333333;
+      color: #666666;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .btn-led {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      opacity: 0.4;
+      pointer-events: none;
+      color: white;
+    }
+
+    .btn-led.active-control {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .btn-led:active {
+      transform: scale(0.98);
+    }
+
+    .btn-red {
+      background: var(--red-off);
+    }
+
+    .btn-red.is-on {
+      background: var(--red-on);
+      box-shadow: 0 0 20px rgba(229, 57, 53, 0.6);
+    }
+
+    .btn-blue {
+      background: var(--blue-off);
+    }
+
+    .btn-blue.is-on {
+      background: var(--blue-on);
+      box-shadow: 0 0 20px rgba(30, 136, 229, 0.6);
+    }
+
+    .footer {
+      margin-top: 24px;
+      font-size: 0.75rem;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Portenta C33 RGB</h1>
+    <div id="statusBadge" class="status-badge">Nicht verbunden</div>
+
+    <button id="btnConnect" class="btn-connect" onclick="connectBle()">Bluetooth verbinden</button>
+
+    <div class="controls">
+      <button id="btnRed" class="btn-led btn-red" onclick="toggleLed('red')">Rot: AUS</button>
+      <button id="btnBlue" class="btn-led btn-blue" onclick="toggleLed('blue')">Blau: AUS</button>
+    </div>
+
+    <div class="footer">Arduino Portenta C33 &bull; Web BLE</div>
+  </div>
+
+  <script>
+    const SERVICE_UUID = "19b10000-e8f2-537e-4f6c-d104768a1214";
+    const RED_CHAR_UUID = "19b10001-e8f2-537e-4f6c-d104768a1214";
+    const BLUE_CHAR_UUID = "19b10002-e8f2-537e-4f6c-d104768a1214";
+
+    let bleDevice = null;
+    let redChar = null;
+    let blueChar = null;
+
+    let redState = false;
+    let blueState = false;
+
+    const statusBadge = document.getElementById("statusBadge");
+    const btnConnect = document.getElementById("btnConnect");
+    const btnRed = document.getElementById("btnRed");
+    const btnBlue = document.getElementById("btnBlue");
+
+    async function connectBle() {
+      if (!navigator.bluetooth) {
+        alert("Web Bluetooth wird von diesem Browser nicht unterstützt. Bitte nutze die App 'Bluefy' auf iOS oder Chrome auf Android/PC.");
+        return;
+      }
+
+      try {
+        statusBadge.textContent = "Suche Gerät...";
+        btnConnect.disabled = true;
+
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ name: "Portenta_C33_RGB" }],
+          optionalServices: [SERVICE_UUID]
+        });
+
+        bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
+
+        statusBadge.textContent = "Verbinde...";
+        const server = await bleDevice.gatt.connect();
+
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        redChar = await service.getCharacteristic(RED_CHAR_UUID);
+        blueChar = await service.getCharacteristic(BLUE_CHAR_UUID);
+
+        // UI bei erfolgreicher Verbindung
+        statusBadge.textContent = "Verbunden";
+        statusBadge.classList.add("connected");
+        btnConnect.style.display = "none";
+
+        btnRed.classList.add("active-control");
+        btnBlue.classList.add("active-control");
+
+        // Zustand zurücksetzen
+        redState = false;
+        blueState = false;
+        updateButtonsUi();
+
+      } catch (error) {
+        console.error("Verbindungsfehler:", error);
+        onDisconnected();
+      }
+    }
+
+    function onDisconnected() {
+      statusBadge.textContent = "Nicht verbunden";
+      statusBadge.classList.remove("connected");
+      btnConnect.style.display = "block";
+      btnConnect.disabled = false;
+
+      btnRed.classList.remove("active-control", "is-on");
+      btnBlue.classList.remove("active-control", "is-on");
+      btnRed.textContent = "Rot: AUS";
+      btnBlue.textContent = "Blau: AUS";
+
+      redChar = null;
+      blueChar = null;
+    }
+
+    async function toggleLed(color) {
+      try {
+        if (color === "red" && redChar) {
+          redState = !redState;
+          const val = new Uint8Array([redState ? 1 : 0]);
+          await redChar.writeValue(val);
+          updateButtonsUi();
+        } else if (color === "blue" && blueChar) {
+          blueState = !blueState;
+          const val = new Uint8Array([blueState ? 1 : 0]);
+          await blueChar.writeValue(val);
+          updateButtonsUi();
+        }
+      } catch (err) {
+        console.error("Schreibfehler:", err);
+      }
+    }
+
+    function updateButtonsUi() {
+      if (redState) {
+        btnRed.classList.add("is-on");
+        btnRed.textContent = "Rot: AN";
+      } else {
+        btnRed.classList.remove("is-on");
+        btnRed.textContent = "Rot: AUS";
+      }
+
+      if (blueState) {
+        btnBlue.classList.add("is-on");
+        btnBlue.textContent = "Blau: AN";
+      } else {
+        btnBlue.classList.remove("is-on");
+        btnBlue.textContent = "Blau: AUS";
+      }
+    }
+  </script>
+</body>
+</html>
