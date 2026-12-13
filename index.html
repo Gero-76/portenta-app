@@ -330,7 +330,9 @@
         const char = await service.getCharacteristic(CHAR_UUIDS[channel]);
 
         // Schreiben
-        await char.writeValueWithoutResponse(new Uint8Array([state]));
+       // await char.writeValueWithoutResponse(new Uint8Array([state]));
+          await char.writeValue(new Uint8Array([state]));
+    
 
         // State speichern
         channelStates[channel] = state;
