@@ -2,10 +2,10 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="FB Meisdorf Licht">
+    <meta name="apple-mobile-web-app-title" content="FB Meisdorf">
     <meta name="theme-color" content="#000000">
     <title>FB Meisdorf Licht</title>
     <style>
@@ -13,6 +13,7 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         html, body {
@@ -20,22 +21,24 @@
             height: 100%;
             background-color: #000000;
             color: #ffffff;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             font-size: 16px;
             overflow: hidden;
+            position: fixed;
         }
 
         body {
             display: flex;
             flex-direction: column;
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
-            padding-left: env(safe-area-inset-left);
-            padding-right: env(safe-area-inset-right);
             height: 100vh;
+            height: 100dvh;
+            padding-top: max(12px, env(safe-area-inset-top));
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            padding-left: max(0px, env(safe-area-inset-left));
+            padding-right: max(0px, env(safe-area-inset-right));
         }
 
-        /* ===================== HEADER ===================== */
+        /* ===== HEADER ===== */
         .header {
             display: flex;
             align-items: center;
@@ -44,18 +47,19 @@
             border-bottom: 1px solid #222222;
             background-color: #111111;
             flex-shrink: 0;
+            gap: 12px;
         }
 
         .header-title {
             font-size: 18px;
             font-weight: 600;
             color: #ffffff;
-            text-align: center;
             flex: 1;
+            text-align: center;
         }
 
         .status-btn {
-            padding: 8px 16px;
+            padding: 10px 16px;
             border: none;
             border-radius: 6px;
             background-color: #0066cc;
@@ -63,22 +67,19 @@
             font-size: 14px;
             font-weight: 500;
             cursor: pointer;
-            transition: background-color 0.2s, opacity 0.2s;
+            transition: background-color 0.2s;
             white-space: nowrap;
-        }
-
-        .status-btn:hover:not(:disabled) {
-            background-color: #0052a3;
+            -webkit-appearance: none;
+            appearance: none;
         }
 
         .status-btn:active:not(:disabled) {
-            opacity: 0.8;
+            background-color: #0052a3;
         }
 
         .status-btn:disabled {
             background-color: #cccccc;
             color: #666666;
-            cursor: not-allowed;
             opacity: 0.6;
         }
 
@@ -93,11 +94,12 @@
             100% { transform: scale(1); }
         }
 
-        /* ===================== CONTAINER ===================== */
+        /* ===== CONTAINER ===== */
         .container {
             flex: 1;
             overflow-y: auto;
-            padding: 16px;
+            -webkit-overflow-scrolling: touch;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 12px;
@@ -116,36 +118,32 @@
             border-radius: 3px;
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background-color: #555555;
-        }
-
-        /* ===================== CHANNEL ROW ===================== */
+        /* ===== CHANNEL ROW ===== */
         .channel-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
+            display: flex;
+            flex-direction: column;
             gap: 8px;
-            padding: 8px;
+            padding: 10px;
             background-color: #111111;
             border-radius: 8px;
             border: 1px solid #222222;
         }
 
         .channel-label {
-            grid-column: 1 / -1;
             font-size: 12px;
             font-weight: 600;
             color: #888888;
-            margin-bottom: 4px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
 
-        /* ===================== CHANNEL BUTTONS ===================== */
-        .channel-btn-container {
-            display: contents;
+        .channel-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
         }
 
+        /* ===== BUTTONS ===== */
         .channel-btn {
             padding: 12px 8px;
             border: 2px solid #555555;
@@ -160,11 +158,8 @@
             letter-spacing: 0.5px;
             user-select: none;
             -webkit-user-select: none;
-        }
-
-        .channel-btn:hover:not(:disabled) {
-            border-color: #777777;
-            background-color: #444444;
+            -webkit-appearance: none;
+            appearance: none;
         }
 
         .channel-btn:active:not(:disabled) {
@@ -172,7 +167,6 @@
         }
 
         .channel-btn:disabled {
-            cursor: not-allowed;
             opacity: 0.5;
         }
 
@@ -183,10 +177,6 @@
             border-color: #00cc00;
             box-shadow: 0 0 12px rgba(0, 204, 0, 0.6);
             font-weight: 700;
-        }
-
-        .channel-btn.active:hover:not(:disabled) {
-            box-shadow: 0 0 16px rgba(0, 204, 0, 0.8);
         }
 
         /* Waiting State (Yellow + Pulse) */
@@ -209,7 +199,7 @@
             }
         }
 
-        /* ===================== LOCK INDICATOR ===================== */
+        /* ===== OVERLAYS ===== */
         .lock-indicator {
             position: fixed;
             top: 50%;
@@ -244,10 +234,9 @@
             }
         }
 
-        /* ===================== ERROR MESSAGE ===================== */
         .error-message {
             position: fixed;
-            bottom: env(safe-area-inset-bottom, 20px);
+            bottom: max(16px, env(safe-area-inset-bottom));
             left: 16px;
             right: 16px;
             background-color: #ff0000;
@@ -277,37 +266,31 @@
             }
         }
 
-        /* ===================== RESPONSIVE ===================== */
+        /* ===== RESPONSIVE ===== */
         @media (max-height: 600px) {
             .channel-btn {
                 padding: 10px 6px;
                 font-size: 12px;
             }
             .container {
-                padding: 12px;
                 gap: 10px;
             }
         }
     </style>
 </head>
 <body>
-    <!-- HEADER -->
     <div class="header">
         <div class="header-title">FB Meisdorf Licht</div>
-        <button class="status-btn" id="statusBtn">Status abfragen</button>
+        <button class="status-btn" id="statusBtn">Status</button>
     </div>
 
-    <!-- CONTAINER -->
     <div class="container" id="container"></div>
 
-    <!-- LOCK INDICATOR -->
     <div class="lock-indicator" id="lockIndicator"></div>
-
-    <!-- ERROR MESSAGE -->
     <div class="error-message" id="errorMessage"></div>
 
     <script>
-        // ===================== KONSTANTEN =====================
+        // ===== KONSTANTEN =====
         const SERVICE_UUID = "180A";
         const CHAR_UUIDS = [
             "2A58", "2A59", "2A5A", "2A5B",
@@ -325,9 +308,9 @@
         };
 
         const LOCK_TIMES = {
-            0: 1000,    // AUTO: 1 Sekunde
-            1: 1500,    // AN: 1,5 Sekunden
-            2: 2500     // AUS: 2,5 Sekunden
+            0: 1000,
+            1: 1500,
+            2: 2500
         };
 
         const CHANNEL_NAMES = [
@@ -335,15 +318,16 @@
             "Kanal 5", "Kanal 6", "Kanal 7", "Kanal 8"
         ];
 
-        // ===================== STATE =====================
+        // ===== STATE =====
         let bleDevice = null;
+        let bleServer = null;
+        let bleService = null;
         let characteristics = new Array(8).fill(null);
         let channelStates = new Array(8).fill(STATE_AUTO);
         let isLocked = new Array(8).fill(false);
         let lockEndTimes = new Array(8).fill(0);
-        let statusBtnTimeout = null;
 
-        // ===================== HELPER FUNCTIONS =====================
+        // ===== HELPER FUNCTIONS =====
         function sleep(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
         }
@@ -352,35 +336,30 @@
             const errorEl = document.getElementById("errorMessage");
             errorEl.textContent = message;
             errorEl.classList.add("show");
-        }
-
-        function clearError() {
-            const errorEl = document.getElementById("errorMessage");
-            errorEl.classList.remove("show");
+            setTimeout(() => errorEl.classList.remove("show"), 3000);
         }
 
         function showLockIndicator(message) {
             const lockEl = document.getElementById("lockIndicator");
             lockEl.textContent = message;
             lockEl.classList.add("show");
-            setTimeout(() => {
-                lockEl.classList.remove("show");
-            }, 2000);
+            setTimeout(() => lockEl.classList.remove("show"), 1500);
         }
 
         async function disconnectBLE() {
-            if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
-                await bleDevice.gatt.disconnect();
+            try {
+                if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+                    await bleDevice.gatt.disconnect();
+                }
+            } catch (e) {
+                console.error("Disconnect error:", e);
             }
-        }
-
-        function onDisconnected() {
-            console.log("BLE Verbindung unterbrochen");
             bleDevice = null;
-            characteristics = new Array(8).fill(null);
+            bleServer = null;
+            bleService = null;
         }
 
-        // ===================== UI INITIALIZATION =====================
+        // ===== UI INITIALIZATION =====
         function initializeUI() {
             const container = document.getElementById("container");
             container.innerHTML = "";
@@ -389,24 +368,22 @@
                 const row = document.createElement("div");
                 row.className = "channel-row";
 
-                // Label
                 const label = document.createElement("div");
                 label.className = "channel-label";
                 label.textContent = CHANNEL_NAMES[i];
                 row.appendChild(label);
 
-                // Button Container für Buttons
                 const btnContainer = document.createElement("div");
-                btnContainer.className = "channel-btn-container";
+                btnContainer.className = "channel-buttons";
 
-                // Reihenfolge VON RECHTS NACH LINKS: AUTO, AN, AUS
+                // Reihenfolge: AUTO, AN, AUS
                 const states = [STATE_AUTO, STATE_AN, STATE_AUS];
-                const stateNames = ["AUTO", "AN", "AUS"];
+                const stateLabels = ["AUTO", "AN", "AUS"];
 
-                states.forEach((state, btnIndex) => {
+                states.forEach((state, idx) => {
                     const btn = document.createElement("button");
                     btn.className = "channel-btn";
-                    btn.textContent = stateNames[btnIndex];
+                    btn.textContent = stateLabels[idx];
                     btn.dataset.channel = i;
                     btn.dataset.state = state;
                     btn.addEventListener("click", () => handleChannelClick(i, state));
@@ -420,7 +397,7 @@
             updateAllButtonUI();
         }
 
-        // ===================== BUTTON UI UPDATE =====================
+        // ===== BUTTON UI UPDATE =====
         function updateAllButtonUI() {
             const buttons = document.querySelectorAll(".channel-btn");
 
@@ -429,16 +406,13 @@
                 const state = parseInt(btn.dataset.state);
 
                 btn.classList.remove("active", "waiting");
+                btn.disabled = false;
 
-                // Check if locked
-                if (isLocked[channel] && Date.now() < lockEndTimes[channel]) {
+                const now = Date.now();
+                if (isLocked[channel] && now < lockEndTimes[channel]) {
                     btn.classList.add("waiting");
                     btn.disabled = true;
                 } else {
-                    btn.disabled = false;
-                    isLocked[channel] = false;
-
-                    // Active State
                     if (channelStates[channel] === state) {
                         btn.classList.add("active");
                     }
@@ -459,21 +433,40 @@
             updateAllButtonUI();
         }
 
-        // ===================== BLE CONNECT & QUERY STATUS =====================
+        // ===== STATUS ABFRAGEN =====
         async function connectAndQueryStatus() {
             const statusBtn = document.getElementById("statusBtn");
             statusBtn.disabled = true;
 
             try {
-                // Request Device
-                const device = await navigator.bluetooth.requestDevice({
+                // 1. Device requestieren
+                bleDevice = await navigator.bluetooth.requestDevice({
                     filters: [{ name: "FB_Meisdorf_Licht" }],
                     optionalServices: [SERVICE_UUID]
                 });
 
-                bleDevice = device;
-                bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
+                // 2. Verbinden
+                bleServer = await bleDevice.gatt.connect();
+                bleService = await bleServer.getPrimaryService(SERVICE_UUID);
 
-                // Connect
-                const server = await bleDevice.gatt.connect();
-                console.log
+                // 3. Alle Characteristics auslesen
+                for (let i = 0; i < 8; i++) {
+                    try {
+                        const char = await bleService.getCharacteristic(CHAR_UUIDS[i]);
+                        const value = await char.readValue();
+                        channelStates[i] = value.getUint8(0);
+                        console.log(`Channel ${i}: ${channelStates[i]}`);
+                    } catch (e) {
+                        console.error(`Failed to read channel ${i}:`, e);
+                    }
+                }
+
+                updateAllButtonUI();
+                await sleep(500);
+
+            } catch (error) {
+                if (error.name !== "NotFoundError") {
+                    console.error("Status query error:", error);
+                    showError("Fehler beim Abfragen");
+                    statusBtn.classList.add("error");
+                    await sleep(2000);
