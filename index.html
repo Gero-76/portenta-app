@@ -375,15 +375,40 @@ Ende V3_6 Funktion */
                      error.name === "NetworkError" ||
                      error.message?.includes("GATT")) && 
                     retryCount < 2) {
-                    
+                   
                     console.log("⚠ Stale Device erkannt - Versuche Neuverbindung...");
-                    
+/* Alt aus V3_7:                     
                     // Trenne aktuelle Verbindung
                     await disconnectBLE();
                     await sleep(500);
                     
                     // Erhöhe Retry-Counter und versuche erneut
                     return connectToDevice(retryCount + 1);
+Ende aus V3_7 */
+//Neu V3_8:                    
+                    // ===== HIER: EXPLIZITER CONNECTION-RESET =====
+                    try {
+                        if (bleDevice?.gatt?.connected) {
+                            await bleDevice.gatt.disconnect();
+                            console.log("✓ Alte Verbindung getrennt");
+                        }
+                    } catch (disconnectError) {
+                        console.error("Disconnect error (wird ignoriert):", disconnectError);
+                    }
+                    
+                    // Alles auf null setzen
+                    bleDevice = null;
+                    bleServer = null;
+                    bleService = null;
+                    
+                    // LÄNGERE Wartezeit für iOS BLE-Stack Reset
+                    await sleep(1000);
+                    // ===== ENDE EXPLIZITER RESET =====
+                    
+                    // Erhöhe Retry-Counter und versuche erneut
+                    console.log(`→ Retry ${retryCount + 1}/2...`);
+                    return connectToDevice(retryCount + 1);
+//Ende Neu V3_8                    
                 }
                 
                 // Nach 2 Versuchen: Zeige Dialog
