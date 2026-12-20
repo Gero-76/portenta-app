@@ -1,404 +1,558 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>FB Meisdorf Licht</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FB Meisdorf">
+    <meta name="theme-color" content="#000000">
+    <title>FB Meisdorf Licht</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    body {
-      background-color: #000000;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      min-height: 100vh;
-      padding: 12px;
-      padding-top: max(12px, env(safe-area-inset-top));
-      padding-bottom: max(12px, env(safe-area-inset-bottom));
-      overflow: hidden;
-    }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
 
-    .container {
-      width: 100%;
-      max-width: 360px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+        }
 
-    .header {
-      text-align: center;
-      padding: 12px 0;
-    }
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            padding-top: max(12px, env(safe-area-inset-top));
+            border-bottom: 1px solid #222222;
+            background-color: #111111;
+            flex-shrink: 0;
+            gap: 12px;
+        }
 
-    .header h1 {
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: #ffffff;
-      margin: 0;
-    }
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+            flex: 1;
+            text-align: center;
+        }
 
-    .btn-status {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      background-color: #0066cc;
-      color: #ffffff;
-    }
+        .status-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            background-color: #0066cc;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            white-space: nowrap;
+            -webkit-appearance: none;
+            appearance: none;
+        }
 
-    .btn-status:hover:not(:disabled) {
-      background-color: #0052a3;
-    }
+        .status-btn:active:not(:disabled) {
+            background-color: #0052a3;
+        }
 
-    .btn-status.loading {
-      background-color: #cccccc;
-      cursor: wait;
-    }
+        .status-btn:disabled {
+            background-color: #cccccc;
+            color: #666666;
+            opacity: 0.6;
+        }
 
-    .btn-status.error {
-      background-color: #ff0000;
-    }
+        .status-btn.error {
+            background-color: #ff0000;
+        }
 
-    .channels-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
+        /* ===== CONTAINER ===== */
+        .container {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 12px;
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-    .channel-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      align-items: center;
-    }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
 
-    .channel-btn {
-      padding: 10px;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      background-color: #333333;
-      color: #ffffff;
-      border: 2px solid #555555;
-    }
+        ::-webkit-scrollbar-track {
+            background-color: transparent;
+        }
 
-    .channel-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+        ::-webkit-scrollbar-thumb {
+            background-color: #333333;
+            border-radius: 3px;
+        }
 
-    .channel-btn.active {
-      background-color: #00cc00;
-      color: #000000;
-      border-color: #00cc00;
-      box-shadow: 0 0 10px rgba(0, 204, 0, 0.5);
-    }
+        /* ===== CHANNEL ROW ===== */
+        .channel-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px;
+            background-color: #111111;
+            border-radius: 8px;
+            border: 1px solid #222222;
+        }
 
-    .channel-btn.waiting {
-      background-color: #ffff00;
-      color: #000000;
-      border-color: #ffff00;
-      animation: pulse 0.5s infinite;
-    }
+        .channel-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #888888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.7; }
-    }
+        .channel-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-    }
+        /* ===== BUTTONS ===== */
+        .channel-btn {
+            padding: 12px 8px;
+            border: 2px solid #555555;
+            border-radius: 6px;
+            background-color: #333333;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
 
-    ::-webkit-scrollbar-track {
-      background: #1a1a1a;
-    }
+        .channel-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
 
-    ::-webkit-scrollbar-thumb {
-      background: #444444;
-      border-radius: 3px;
-    }
+        .channel-btn:disabled {
+            opacity: 0.5;
+        }
 
-    .error-message {
-      color: #ff6666;
-      font-size: 0.8rem;
-      text-align: center;
-      min-height: 20px;
-      margin-top: 10px;
-    }
-  </style>
+        /* Active State (Green) */
+        .channel-btn.active {
+            background-color: #00cc00;
+            color: #000000;
+            border-color: #00cc00;
+            box-shadow: 0 0 12px rgba(0, 204, 0, 0.6);
+            font-weight: 700;
+        }
+
+        /* Waiting State (Yellow + Pulse) */
+        .channel-btn.waiting {
+            background-color: #ffff00;
+            color: #000000;
+            border-color: #ffff00;
+            animation: pulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 16px rgba(255, 255, 0, 0.8);
+                transform: scale(1.02);
+            }
+        }
+
+        /* ===== ERROR MESSAGE ===== */
+        .error-message {
+            position: fixed;
+            bottom: max(16px, env(safe-area-inset-bottom));
+            left: 16px;
+            right: 16px;
+            background-color: #ff0000;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 999;
+            display: none;
+            box-shadow: 0 4px 12px rgba(255, 0, 0, 0.3);
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .lock-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.9);
+            border: 2px solid #0066cc;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            font-size: 16px;
+            color: #ffffff;
+            z-index: 1000;
+            display: none;
+            min-width: 200px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+        }
+
+        .lock-indicator.show {
+            display: block;
+        }
+    </style>
 </head>
 <body>
-
-  <div class="container">
     <div class="header">
-      <h1>FB Meisdorf L Test V2</h1>
+        <div class="header-title">FB Meisdorf L Test V4</div>
+        <button class="status-btn" id="statusBtn">Status</button>
     </div>
 
-    <button id="btnStatus" class="btn-status">Status abfragen</button>
+    <div class="container" id="container"></div>
 
-    <div class="channels-grid" id="channelsGrid"></div>
+    <div class="lock-indicator" id="lockIndicator"></div>
+    <div class="error-message" id="errorMessage"></div>
+/* V3_9 Versuch einen Link zu einer Webseite einzufügen: */
+    <p><a href="test.html">Test</a></p>
+*/ Ende V3_9 */
 
-    <div id="errorMessage" class="error-message"></div>
-  </div>
+    <script>
+        //Basis V3_5 Versuch 2 Trennen nach Doing --> V3_6
+        // ===== KONSTANTEN =====
+        //const SERVICE_UUID = "180A"; //Aus V3_8
+         const SERVICE_UUID = "0000180a-0000-1000-8000-00805f9b34fb";  // ← Vollständige UUID -->neu V4_0
+        const CHAR_UUIDS = ["2A58", "2A59", "2A5A", "2A5B", "2A5C", "2A5D", "2A5E", "2A5F"];
+        const STATE_AUTO = 0;
+        const STATE_AN = 1;
+        const STATE_AUS = 2;
+        const LOCK_TIMES = { 0: 1000, 1: 1500, 2: 2500 };
+        const CHANNEL_NAMES = ["01  WZ Esstisch", "02  WZ Decke", "03  Küche", "04  SY / Obergeschoss", "05  Terrasse Feldseite", "06  Terrasse Grundseite", "07  Einfahrt Flutlicht", "08  Balkon"];
 
-  <script>
-    // ============ KONSTANTEN ============
-    const SERVICE_UUID = "180A";  // Generic Service
-    const CHAR_UUIDS = [
-      "2A58", "2A59", "2A5A", "2A5B",
-      "2A5C", "2A5D", "2A5E", "2A5F"
-    ];
+        // ===== STATE =====
+        let bleDevice = null;
+        let bleServer = null;
+        let bleService = null;
+        let characteristics = new Array(8).fill(null);
+        let channelStates = new Array(8).fill(STATE_AUTO);
+        let isLocked = new Array(8).fill(false);
+        let lockEndTimes = new Array(8).fill(0);
 
-    const STATE_AUTO = 0;
-    const STATE_AN = 1;
-    const STATE_AUS = 2;
-
-    const STATE_NAMES = ["AUTO", "AN", "AUS"];
-    const LOCK_TIMES = {
-      [STATE_AUTO]: 1000,   // 1 Sekunde
-      [STATE_AN]: 1500,     // 1,5 Sekunden
-      [STATE_AUS]: 2500     // 2,5 Sekunden
-    };
-
-    const NUM_CHANNELS = 8;
-
-    // ============ ZUSTAND ============
-    let bleDevice = null;
-    let characteristics = [];
-    let channelStates = Array(NUM_CHANNELS).fill(STATE_AUTO);
-    let isLocked = false;
-    let lockEndTime = 0;
-
-    const btnStatus = document.getElementById("btnStatus");
-    const channelsGrid = document.getElementById("channelsGrid");
-    const errorMessage = document.getElementById("errorMessage");
-
-    // ============ UI INITIALISIERUNG ============
-    function initializeUI() {
-      channelsGrid.innerHTML = "";
-      
-      for (let ch = 0; ch < NUM_CHANNELS; ch++) {
-        const row = document.createElement("div");
-        row.className = "channel-row";
-
-        const states = [STATE_AUS, STATE_AN, STATE_AUTO]; // Reihenfolge: rechts nach links
-        const stateNames = ["AUS", "AN", "AUTO"];
-
-        for (let i = 0; i < 3; i++) {
-          const state = states[i];
-          const stateName = stateNames[i];
-          const btn = document.createElement("button");
-          btn.className = "channel-btn";
-          btn.textContent = stateName;
-          btn.id = `ch${ch}-${state}`;
-          btn.addEventListener("click", () => handleChannelClick(ch, state));
-          row.appendChild(btn);
+        // ===== HELPER FUNCTIONS =====
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
         }
 
-        channelsGrid.appendChild(row);
-      }
-    }
-
-    // ============ BLE LOGIK ============
-    async function connectAndQueryStatus() {
-      clearError();
-      btnStatus.classList.add("loading");
-      btnStatus.disabled = true;
-      btnStatus.textContent = "Status wird abgefragt...";
-
-      try {
-        // Verbinden
-        if (!bleDevice || !bleDevice.gatt.connected) {
-          bleDevice = await navigator.bluetooth.requestDevice({
-            filters: [{ name: "FB_Meisdorf_Licht" }],
-            optionalServices: [SERVICE_UUID]
-          });
-          bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
+        function showError(msg) {
+            const el = document.getElementById("errorMessage");
+            el.textContent = msg;
+            el.classList.add("show");
+            setTimeout(() => el.classList.remove("show"), 3000);
         }
 
-        const server = await bleDevice.gatt.connect();
-        const service = await server.getPrimaryService(SERVICE_UUID);
-
-        // Alle Characteristics laden
-        characteristics = [];
-        for (let i = 0; i < NUM_CHANNELS; i++) {
-          const char = await service.getCharacteristic(CHAR_UUIDS[i]);
-          characteristics.push(char);
+        function showLock(msg) {
+            const el = document.getElementById("lockIndicator");
+            el.textContent = msg;
+            el.classList.add("show");
+            setTimeout(() => el.classList.remove("show"), 1500);
         }
 
-        // Status abfragen
-        for (let i = 0; i < NUM_CHANNELS; i++) {
-          try {
-            const value = await characteristics[i].readValue();
-            const state = value.getUint8(0);
-            if (state <= 2) {
-              channelStates[i] = state;
+
+//Neue V3_7 Funktion mit Fehlerhandling
+        // ===== INTELLIGENTE BLE-VERBINDUNG MIT FEHLERBEHANDLUNG =====
+        async function connectToDevice(retryCount = 0) {
+            try {
+                let device = null;
+
+                // 1. ZUERST: Prüfe ob getDevices() verfügbar ist (Bluefy/moderne Browser)
+                if (navigator.bluetooth?.getDevices) {
+                    try {
+                        const permittedDevices = await navigator.bluetooth.getDevices();
+                        // Suche nach unserem spezifischen Gerät
+                        device = permittedDevices.find(d => d.name === "FB_Meisdorf_Licht");
+                        
+                        if (device) {
+                            console.log("✓ Bereits bekanntes Gerät gefunden (kein Dialog!)");
+                        }
+                    } catch (e) {
+                        console.log("→ getDevices() fehlgeschlagen, fallback auf requestDevice()");
+                    }
+                }
+
+                // 2. Wenn noch kein Gerät gefunden: Erst jetzt den Dialog öffnen
+                if (!device) {
+                    console.log("→ Öffne BLE-Geräte-Auswahl Dialog (nur beim 1. Mal)");
+                    device = await navigator.bluetooth.requestDevice({
+                        filters: [{ name: "FB_Meisdorf_Licht" }],
+                        optionalServices: [SERVICE_UUID]
+                    });
+                }
+
+                // 3. Mit dem Gerät verbinden
+                bleDevice = device;
+                bleServer = await bleDevice.gatt.connect();
+                bleService = await bleServer.getPrimaryService(SERVICE_UUID);
+                
+                console.log("✓ Verbunden mit:", bleDevice.name);
+                return true;
+
+            } catch (error) {
+                console.error("Connection error:", error);
+                console.error("Error name:", error.name);
+                
+                // WICHTIG: "Unable to find Appropriate device" oder "NetworkError" = Stale Device
+                if ((error.message?.includes("Unable to find") || 
+                     error.name === "NetworkError" ||
+                     error.message?.includes("GATT")) && 
+                    retryCount < 2) {
+                   
+                    console.log("⚠ Stale Device erkannt - Versuche Neuverbindung...");
+
+//Neu V3_8:                    
+                    // ===== HIER: EXPLIZITER CONNECTION-RESET =====
+                    try {
+                        if (bleDevice?.gatt?.connected) {
+                            await bleDevice.gatt.disconnect();
+                            console.log("✓ Alte Verbindung getrennt");
+                        }
+                    } catch (disconnectError) {
+                        console.error("Disconnect error (wird ignoriert):", disconnectError);
+                    }
+                    
+                    // Alles auf null setzen
+                    bleDevice = null;
+                    bleServer = null;
+                    bleService = null;
+                    
+                    // LÄNGERE Wartezeit für iOS BLE-Stack Reset
+                    await sleep(1000);
+                    // ===== ENDE EXPLIZITER RESET =====
+                    
+                    // Erhöhe Retry-Counter und versuche erneut
+                    console.log(`→ Retry ${retryCount + 1}/2...`);
+                    return connectToDevice(retryCount + 1);
+//Ende Neu V3_8                    
+                }
+                
+                // Nach 2 Versuchen: Zeige Dialog
+                if (retryCount >= 2) {
+                    console.log("→ Öffne Dialog nach 2 fehlgeschlagenen Versuchen");
+                    try {
+                        bleDevice = await navigator.bluetooth.requestDevice({
+                            filters: [{ name: "FB_Meisdorf_Licht" }],
+                            optionalServices: [SERVICE_UUID]
+                        });
+                        bleServer = await bleDevice.gatt.connect();
+                        bleService = await bleServer.getPrimaryService(SERVICE_UUID);
+                        console.log("✓ Verbunden nach Dialog mit:", bleDevice.name);
+                        return true;
+                    } catch (dialogError) {
+                        console.error("Dialog connection failed:", dialogError);
+                        if (dialogError.name !== "NotFoundError") {
+                            showError("Verbindung fehlgeschlagen - Bitte neu starten");
+                        }
+                        return false;
+                    }
+                }
+                
+                if (error.name !== "NotFoundError") {
+                    showError("Verbindung fehlgeschlagen");
+                }
+                return false;
             }
-          } catch (e) {
-            console.warn(`Kanal ${i + 1} Lesefehler:`, e);
-          }
+        }
+        
+        async function disconnectBLE() {
+            try {
+                if (bleDevice?.gatt?.connected) {
+                    await bleDevice.gatt.disconnect();
+                    console.log("✓ Verbindung getrennt");
+                }
+            } catch (e) {
+                console.error("Disconnect error:", e);
+            }
+            bleDevice = null;
+            bleServer = null;
+            bleService = null;
         }
 
-        // UI aktualisieren
-        updateAllButtonUI();
+        // ===== UI INIT =====
+        function initUI() {
+            const container = document.getElementById("container");
+            container.innerHTML = "";
 
-        btnStatus.classList.remove("loading");
-        btnStatus.classList.remove("error");
-        btnStatus.textContent = "Status abfragen";
-        btnStatus.disabled = false;
+            for (let i = 0; i < 8; i++) {
+                const row = document.createElement("div");
+                row.className = "channel-row";
 
-        // Verbindung trennen
-        setTimeout(() => {
-          if (bleDevice && bleDevice.gatt.connected) {
-            bleDevice.gatt.disconnect();
-          }
-        }, 500);
+                const label = document.createElement("div");
+                label.className = "channel-label";
+                label.textContent = CHANNEL_NAMES[i];
+                row.appendChild(label);
 
-      } catch (err) {
-        if (err.name !== "NotFoundError") {
-          showError("Fehler: " + (err.message || err));
-          btnStatus.classList.add("error");
-          setTimeout(() => {
-            btnStatus.classList.remove("error");
-            btnStatus.classList.remove("loading");
-            btnStatus.textContent = "Status abfragen";
-            btnStatus.disabled = false;
-          }, 2000);
-        } else {
-          btnStatus.classList.remove("loading");
-          btnStatus.textContent = "Status abfragen";
-          btnStatus.disabled = false;
-        }
-      }
-    }
+                const btnContainer = document.createElement("div");
+                btnContainer.className = "channel-buttons";
 
-    async function handleChannelClick(channel, state) {
-      clearError();
+                [STATE_AUTO, STATE_AN, STATE_AUS].forEach(state => {
+                    const btn = document.createElement("button");
+                    btn.className = "channel-btn";
+                    btn.textContent = ["AUTO", "AN", "AUS"][state];
+                    btn.dataset.channel = i;
+                    btn.dataset.state = state;
+                    btn.addEventListener("click", () => handleClick(i, state));
+                    btnContainer.appendChild(btn);
+                });
 
-      // Prüfe Lock
-      if (isLocked) {
-        const timeLeft = Math.ceil((lockEndTime - Date.now()) / 1000);
-        showError(`Gesperrt noch ${timeLeft}s`);
-        return;
-      }
+                row.appendChild(btnContainer);
+                container.appendChild(row);
+            }
 
-      // Sperrzeit setzen
-      const lockTime = LOCK_TIMES[state];
-      isLocked = true;
-      lockEndTime = Date.now() + lockTime;
-
-      // Button gelb färben
-      const btn = document.getElementById(`ch${channel}-${state}`);
-      btn.classList.add("waiting");
-      disableAllButtons(true);
-
-      try {
-        // Verbinden
-        if (!bleDevice || !bleDevice.gatt.connected) {
-          bleDevice = await navigator.bluetooth.requestDevice({
-            filters: [{ name: "FB_Meisdorf_Licht" }],
-            optionalServices: [SERVICE_UUID]
-          });
-          bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
+            updateUI();
         }
 
-        const server = await bleDevice.gatt.connect();
-        const service = await server.getPrimaryService(SERVICE_UUID);
-        const char = await service.getCharacteristic(CHAR_UUIDS[channel]);
+        // ===== UPDATE UI =====
+        function updateUI() {
+            document.querySelectorAll(".channel-btn").forEach(btn => {
+                const ch = parseInt(btn.dataset.channel);
+                const state = parseInt(btn.dataset.state);
 
-        // Schreiben
-        await char.writeValueWithoutResponse(new Uint8Array([state]));
+                btn.classList.remove("active", "waiting");
+                btn.disabled = false;
 
-        // State speichern
-        channelStates[channel] = state;
-        updateAllButtonUI();
-
-        // Verbindung trennen
-        setTimeout(() => {
-          if (bleDevice && bleDevice.gatt.connected) {
-            bleDevice.gatt.disconnect();
-          }
-        }, 300);
-
-      } catch (err) {
-        showError("Sende-Fehler");
-        btn.classList.remove("waiting");
-        isLocked = false;
-      }
-
-      // Sperrzeit abwarten
-      await sleep(lockTime);
-
-      btn.classList.remove("waiting");
-      isLocked = false;
-      disableAllButtons(false);
-      updateAllButtonUI();
-    }
-
-    function updateAllButtonUI() {
-      for (let ch = 0; ch < NUM_CHANNELS; ch++) {
-        for (let st = 0; st < 3; st++) {
-          const btn = document.getElementById(`ch${ch}-${st}`);
-          if (channelStates[ch] === st) {
-            btn.classList.add("active");
-          } else {
-            btn.classList.remove("active");
-          }
+                const now = Date.now();
+                if (isLocked[ch] && now < lockEndTimes[ch]) {
+                    btn.classList.add("waiting");
+                    btn.disabled = true;
+                } else {
+                    if (channelStates[ch] === state) {
+                        btn.classList.add("active");
+                    }
+                }
+            });
         }
-      }
-    }
 
-    function disableAllButtons(disable) {
-      document.querySelectorAll(".channel-btn").forEach(btn => {
-        btn.disabled = disable;
-      });
-    }
+        function disableAllBtns() {
+            document.querySelectorAll(".channel-btn").forEach(btn => btn.disabled = true);
+        }
 
-    function onDisconnected() {
-      characteristics = [];
-    }
+        function enableAllBtns() {
+            document.querySelectorAll(".channel-btn").forEach(btn => btn.disabled = false);
+            updateUI();
+        }
 
-    function showError(msg) {
-      errorMessage.textContent = msg;
-    }
+        // ===== STATUS BUTTON =====
+        document.getElementById("statusBtn").addEventListener("click", async () => {
+            const btn = document.getElementById("statusBtn");
+            btn.disabled = true;
 
-    function clearError() {
-      errorMessage.textContent = "";
-    }
+            try {
+                // Verbinde mit intelligenter Logik (kein Dialog beim 2. Mal!)
+                const connected = await connectToDevice();
+                if (!connected) {
+                    throw new Error("Konnte nicht verbinden");
+                }
 
-    function sleep(ms) {
-      return new Promise(resolve => setTimeout(resolve, ms));
-    }
+                // Lese alle Channels
+                for (let i = 0; i < 8; i++) {
+                    try {
+                        const char = await bleService.getCharacteristic(CHAR_UUIDS[i]);
+                        const value = await char.readValue();
+                        channelStates[i] = value.getUint8(0);
+                    } catch (e) {
+                        console.error(`Channel ${i}:`, e);
+                    }
+                }
 
-    // ============ EVENT LISTENER ============
-    btnStatus.addEventListener("click", connectAndQueryStatus);
+                updateUI();
+                await sleep(500);
+                
+                // WICHTIG: Trennen nach Status-Abfrage
+                await disconnectBLE();
 
-    // ============ STARTUP ============
-    initializeUI();
-  </script>
+            } catch (error) {
+                if (error.name !== "NotFoundError") {
+                    console.error("Status error:", error);
+                    showError("Fehler");
+                    btn.classList.add("error");
+                    await sleep(2000);
+                    btn.classList.remove("error");
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        });
 
+        // ===== CHANNEL CLICK =====
+        async function handleClick(channel, state) {
+            const now = Date.now();
+            if (isLocked[channel] && now < lockEndTimes[channel]) {
+                const remaining = Math.ceil((lockEndTimes[channel] - now) / 1000);
+                showLock(`Gesperrt noch ${remaining}s`);
+                return;
+            }
+
+            isLocked[channel] = true;
+            lockEndTimes[channel] = now + LOCK_TIMES[state];
+            disableAllBtns();
+
+            try {
+                // Verbinde mit intelligenter Logik (kein Dialog beim 2. Mal!)
+                const connected = await connectToDevice();
+                if (!connected) {
+                    throw new Error("Konnte nicht verbinden");
+                }
+
+                const char = await bleService.getCharacteristic(CHAR_UUIDS[channel]);
+                await char.writeValue(new Uint8Array([state]));
+
+                channelStates[channel] = state;
+                updateUI();
+
+                await sleep(300);
+                
+                // WICHTIG: Trennen nach Befehl
+                await disconnectBLE();
+                await sleep(LOCK_TIMES[state]);
+
+            } catch (error) {
+                console.error("Write error:", error);
+                showError("Fehler beim Schreiben");
+            } finally {
+                isLocked[channel] = false;
+                enableAllBtns();
+            }
+        }
+
+        // ===== STARTUP =====
+        document.addEventListener("DOMContentLoaded", initUI);
+    </script>
 </body>
 </html>
