@@ -607,7 +607,7 @@
             document.querySelectorAll(".channel-btn").forEach(btn => btn.disabled = false);
             updateUI();
         }
-
+/* V3_4 - Verbindung bleibt bestehen:
         // ===== STATUS BUTTON =====
         document.getElementById("statusBtn").addEventListener("click", async () => {
             const btn = document.getElementById("statusBtn");
@@ -686,8 +686,88 @@
                 enableAllBtns();
             }
         }
+Ende V3_4 */
+//V3_5 neuer Versuch mit Verbindung nach Status und Button direkt beenden:
+        // ===== STATUS BUTTON =====
+        document.getElementById("statusBtn").addEventListener("click", async () => {
+            const btn = document.getElementById("statusBtn");
+            btn.disabled = true;
 
-        // ===== STARTUP DETECTION =====
+            try {
+                // Verbinde (oder nutze bestehende Verbindung)
+                const connected = await connectToDevice();
+                if (!connected) {
+                    throw new Error("Konnte nicht verbinden");
+                }
+
+                // Lese alle Channels
+                for (let i = 0; i < 8; i++) {
+                    try {
+                        const char = await bleService.getCharacteristic(CHAR_UUIDS[i]);
+                        const value = await char.readValue();
+                        channelStates[i] = value.getUint8(0);
+                    } catch (e) {
+                        console.error(`Channel ${i}:`, e);
+                    }
+                }
+
+                updateUI();
+                await sleep(500);
+                await disconnectBLE();  // ← HIER: Trennen nach Status-Abfrage
+
+            } catch (error) {
+                if (error.name !== "NotFoundError") {
+                    console.error("Status error:", error);
+                    showError("Fehler");
+                    btn.classList.add("error");
+                    await sleep(2000);
+                    btn.classList.remove("error");
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // ===== CHANNEL CLICK =====
+        async function handleClick(channel, state) {
+            const now = Date.now();
+            if (isLocked[channel] && now < lockEndTimes[channel]) {
+                const remaining = Math.ceil((lockEndTimes[channel] - now) / 1000);
+                showLock(`Gesperrt noch ${remaining}s`);
+                return;
+            }
+
+            isLocked[channel] = true;
+            lockEndTimes[channel] = now + LOCK_TIMES[state];
+            disableAllBtns();
+
+            try {
+                // Verbinde (oder nutze bestehende Verbindung)
+                const connected = await connectToDevice();
+                if (!connected) {
+                    throw new Error("Konnte nicht verbinden");
+                }
+
+                const char = await bleService.getCharacteristic(CHAR_UUIDS[channel]);
+                await char.writeValue(new Uint8Array([state]));
+
+                channelStates[channel] = state;
+                updateUI();
+
+                await sleep(300);
+                await disconnectBLE();  // ← HIER: Trennen nach Befehl
+                await sleep(LOCK_TIMES[state]);
+
+            } catch (error) {
+                console.error("Write error:", error);
+                showError("Fehler beim Schreiben");
+            } finally {
+                isLocked[channel] = false;
+                enableAllBtns();
+            }
+        }        
+        
+        // ===== STARTUP DETECTION ===== bereits aus V3_4
         document.addEventListener("DOMContentLoaded", () => {
             // Erkenne Bluefy-Umgebung
             isInBluefy = navigator.userAgent.includes("Bluefy") || 
