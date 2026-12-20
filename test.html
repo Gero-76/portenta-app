@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FB Meisdorf">
+    <meta name="theme-color" content="#000000">
+    <title>FB Meisdorf Licht</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            padding-top: max(12px, env(safe-area-inset-top));
+            border-bottom: 1px solid #222222;
+            background-color: #111111;
+            flex-shrink: 0;
+            gap: 12px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+            flex: 1;
+            text-align: center;
+        }
+
+        .status-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            background-color: #0066cc;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            white-space: nowrap;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .status-btn:active:not(:disabled) {
+            background-color: #0052a3;
+        }
+
+        .status-btn:disabled {
+            background-color: #cccccc;
+            color: #666666;
+            opacity: 0.6;
+        }
+
+        .status-btn.error {
+            background-color: #ff0000;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 12px;
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background-color: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: #333333;
+            border-radius: 3px;
+        }
+
+        /* ===== CHANNEL ROW ===== */
+        .channel-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px;
+            background-color: #111111;
+            border-radius: 8px;
+            border: 1px solid #222222;
+        }
+
+        .channel-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #888888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .channel-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .channel-btn {
+            padding: 12px 8px;
+            border: 2px solid #555555;
+            border-radius: 6px;
+            background-color: #333333;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .channel-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .channel-btn:disabled {
+            opacity: 0.5;
+        }
+
+        /* Active State (Green) */
+        .channel-btn.active {
+            background-color: #00cc00;
+            color: #000000;
+            border-color: #00cc00;
+            box-shadow: 0 0 12px rgba(0, 204, 0, 0.6);
+            font-weight: 700;
+        }
+
+        /* Waiting State (Yellow + Pulse) */
+        .channel-btn.waiting {
+            background-color: #ffff00;
+            color: #000000;
+            border-color: #ffff00;
+            animation: pulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 16px rgba(255, 255, 0, 0.8);
+                transform: scale(1.02);
+            }
+        }
+
+        /* ===== ERROR MESSAGE ===== */
+        .error-message {
+            position: fixed;
+            bottom: max(16px, env(safe-area-inset-bottom));
+            left: 16px;
+            right: 16px;
+            background-color: #ff0000;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 999;
+            display: none;
+            box-shadow: 0 4px 12px rgba(255, 0, 0, 0.3);
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .lock-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.9);
+            border: 2px solid #0066cc;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            font-size: 16px;
+            color: #ffffff;
+            z-index: 1000;
+            display: none;
+            min-width: 200px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+        }
+
+        .lock-indicator.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-title">FB Meisdorf Licht</div>
+        <button class="status-btn" id="statusBtn">Status</button>
+    </div>
+
+    <div class="container" id="container"></div>
+
+    <div class="lock-indicator" id="lockIndicator"></div>
+    <div class="error-message" id="errorMessage"></div>
+
+    <script>
+        // ===== KONSTANTEN =====
+        const SERVICE_UUID = "180A";
+        const CHAR_UUIDS = ["2A58", "2A59", "2A5A", "2A5B", "2A5C", "2A5D", "2A5E", "2A5F"];
+        const STATE_AUTO = 0;
+        const STATE_AN = 1;
+        const STATE_AUS = 2;
+        const LOCK_TIMES = { 0: 1000, 1: 1500, 2: 2500 };
+        const CHANNEL_NAMES = ["01  WZ Esstisch", "02  WZ Decke", "03  Küche", "04  SZ / Obergeschoss", "05  Terrasse Feldseite", "06  Terrasse Grundseite", "07  Einfahrt Flutlicht", "08  Balkon"];
+
+        // ===== STATE =====
+        let bleDevice = null;
+        let bleServer = null;
+        let bleService = null;
+        let characteristics = new Array(8).fill(null);
+        let channelStates = new Array(8).fill(STATE_AUTO);
+        let isLocked = new Array(8).fill(false);
+        let lockEndTimes = new Array(8).fill(0);
+
+        // ===== HELPER FUNCTIONS =====
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function showError(msg) {
+            const el = document.getElementById("errorMessage");
+            el.textContent = msg;
+            el.classList.add("show");
+            setTimeout(() => el.classList.remove("show"), 3000);
+        }
+
+        function showLock(msg) {
+            const el = document.getElementById("lockIndicator");
+            el.textContent = msg;
+            el.classList.add("show");
+            setTimeout(() => el.classList.remove("show"), 1500);
+        }
+
+        async function disconnectBLE() {
+            try {
+                if (bleDevice?.gatt?.connected) {
+                    await bleDevice.gatt.disconnect();
+                }
+            } catch (e) {
+                console.error("Disconnect:", e);
+            }
+            bleDevice = null;
+            bleServer = null;
+            bleService = null;
+        }
+
+        // ===== UI INIT =====
+        function initUI() {
+            const container = document.getElementById("container");
+            container.innerHTML = "";
+
+            for (let i = 0; i < 8; i++) {
+                const row = document.createElement("div");
+                row.className = "channel-row";
+
+                const label = document.createElement("div");
+                label.className = "channel-label";
+                label.textContent = CHANNEL_NAMES[i];
+                row.appendChild(label);
+
+                const btnContainer = document.createElement("div");
+                btnContainer.className = "channel-buttons";
+
+                [STATE_AUTO, STATE_AN, STATE_AUS].forEach(state => {
+                    const btn = document.createElement("button");
+                    btn.className = "channel-btn";
+                    btn.textContent = ["AUTO", "AN", "AUS"][state];
+                    btn.dataset.channel = i;
+                    btn.dataset.state = state;
+                    btn.addEventListener("click", () => handleClick(i, state));
+                    btnContainer.appendChild(btn);
+                });
+
+                row.appendChild(btnContainer);
+                container.appendChild(row);
+            }
+
+            updateUI();
+        }
+
+        // ===== UPDATE UI =====
+        function updateUI() {
+            document.querySelectorAll(".channel-btn").forEach(btn => {
+                const ch = parseInt(btn.dataset.channel);
+                const state = parseInt(btn.dataset.state);
+
+                btn.classList.remove("active", "waiting");
+                btn.disabled = false;
+
+                const now = Date.now();
+                if (isLocked[ch] && now < lockEndTimes[ch]) {
+                    btn.classList.add("waiting");
+                    btn.disabled = true;
+                } else {
+                    if (channelStates[ch] === state) {
+                        btn.classList.add("active");
+                    }
+                }
+            });
+        }
+
+        function disableAllBtns() {
+            document.querySelectorAll(".channel-btn").forEach(btn => btn.disabled = true);
+        }
+
+        function enableAllBtns() {
+            document.querySelectorAll(".channel-btn").forEach(btn => btn.disabled = false);
+            updateUI();
+        }
+
+        // ===== STATUS BUTTON =====
+        document.getElementById("statusBtn").addEventListener("click", async () => {
+            const btn = document.getElementById("statusBtn");
+            btn.disabled = true;
+
+            try {
+                bleDevice = await navigator.bluetooth.requestDevice({
+                    filters: [{ name: "FB_Meisdorf_Licht" }],
+                    optionalServices: [SERVICE_UUID]
+                });
+
+                bleServer = await bleDevice.gatt.connect();
+                bleService = await bleServer.getPrimaryService(SERVICE_UUID);
+
+                for (let i = 0; i < 8; i++) {
+                    try {
+                        const char = await bleService.getCharacteristic(CHAR_UUIDS[i]);
+                        const value = await char.readValue();
+                        channelStates[i] = value.getUint8(0);
+                    } catch (e) {
+                        console.error(`Channel ${i}:`, e);
+                    }
+                }
+
+                updateUI();
+                await sleep(500);
+                await disconnectBLE();
+
+            } catch (error) {
+                if (error.name !== "NotFoundError") {
+                    console.error("Status error:", error);
+                    showError("Fehler");
+                    btn.classList.add("error");
+                    await sleep(2000);
+                    btn.classList.remove("error");
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // ===== CHANNEL CLICK =====
+        async function handleClick(channel, state) {
+            const now = Date.now();
+            if (isLocked[channel] && now < lockEndTimes[channel]) {
+                const remaining = Math.ceil((lockEndTimes[channel] - now) / 1000);
+                showLock(`Gesperrt noch ${remaining}s`);
+                return;
+            }
+
+            isLocked[channel] = true;
+            lockEndTimes[channel] = now + LOCK_TIMES[state];
+            disableAllBtns();
+
+            try {
+                if (!bleDevice?.gatt?.connected) {
+                    bleDevice = await navigator.bluetooth.requestDevice({
+                        filters: [{ name: "FB_Meisdorf_Licht" }],
+                        optionalServices: [SERVICE_UUID]
+                    });
+                    bleServer = await bleDevice.gatt.connect();
+                    bleService = await bleServer.getPrimaryService(SERVICE_UUID);
+                }
+
+                const char = await bleService.getCharacteristic(CHAR_UUIDS[channel]);
+                await char.writeValue(new Uint8Array([state]));
+
+                channelStates[channel] = state;
+                updateUI();
+
+                await sleep(300);
+                await disconnectBLE();
+                await sleep(LOCK_TIMES[state]);
+
+            } catch (error) {
+                console.error("Write error:", error);
+                showError("Fehler beim Schreiben");
+            } finally {
+                isLocked[channel] = false;
+                enableAllBtns();
+            }
+        }
+
+        // ===== START =====
+        document.addEventListener("DOMContentLoaded", initUI);
+    </script>
+</body>
+</html>
