@@ -281,6 +281,7 @@
             setTimeout(() => el.classList.remove("show"), 1500);
         }
 
+/* V3_6 Version der Funktion
         // ===== INTELLIGENTE BLE-VERBINDUNG (mit getDevices Abfrage zuerst!) =====
         async function connectToDevice() {
             try {
@@ -326,7 +327,93 @@
                 return false;
             }
         }
+Ende V3_6 Funktion */
+//Neue V3_7 Funktion mit Fehlerhandling
+        // ===== INTELLIGENTE BLE-VERBINDUNG MIT FEHLERBEHANDLUNG =====
+        async function connectToDevice(retryCount = 0) {
+            try {
+                let device = null;
 
+                // 1. ZUERST: Prüfe ob getDevices() verfügbar ist (Bluefy/moderne Browser)
+                if (navigator.bluetooth?.getDevices) {
+                    try {
+                        const permittedDevices = await navigator.bluetooth.getDevices();
+                        // Suche nach unserem spezifischen Gerät
+                        device = permittedDevices.find(d => d.name === "FB_Meisdorf_Licht");
+                        
+                        if (device) {
+                            console.log("✓ Bereits bekanntes Gerät gefunden (kein Dialog!)");
+                        }
+                    } catch (e) {
+                        console.log("→ getDevices() fehlgeschlagen, fallback auf requestDevice()");
+                    }
+                }
+
+                // 2. Wenn noch kein Gerät gefunden: Erst jetzt den Dialog öffnen
+                if (!device) {
+                    console.log("→ Öffne BLE-Geräte-Auswahl Dialog (nur beim 1. Mal)");
+                    device = await navigator.bluetooth.requestDevice({
+                        filters: [{ name: "FB_Meisdorf_Licht" }],
+                        optionalServices: [SERVICE_UUID]
+                    });
+                }
+
+                // 3. Mit dem Gerät verbinden
+                bleDevice = device;
+                bleServer = await bleDevice.gatt.connect();
+                bleService = await bleServer.getPrimaryService(SERVICE_UUID);
+                
+                console.log("✓ Verbunden mit:", bleDevice.name);
+                return true;
+
+            } catch (error) {
+                console.error("Connection error:", error);
+                console.error("Error name:", error.name);
+                
+                // WICHTIG: "Unable to find Appropriate device" oder "NetworkError" = Stale Device
+                if ((error.message?.includes("Unable to find") || 
+                     error.name === "NetworkError" ||
+                     error.message?.includes("GATT")) && 
+                    retryCount < 2) {
+                    
+                    console.log("⚠ Stale Device erkannt - Versuche Neuverbindung...");
+                    
+                    // Trenne aktuelle Verbindung
+                    await disconnectBLE();
+                    await sleep(500);
+                    
+                    // Erhöhe Retry-Counter und versuche erneut
+                    return connectToDevice(retryCount + 1);
+                }
+                
+                // Nach 2 Versuchen: Zeige Dialog
+                if (retryCount >= 2) {
+                    console.log("→ Öffne Dialog nach 2 fehlgeschlagenen Versuchen");
+                    try {
+                        bleDevice = await navigator.bluetooth.requestDevice({
+                            filters: [{ name: "FB_Meisdorf_Licht" }],
+                            optionalServices: [SERVICE_UUID]
+                        });
+                        bleServer = await bleDevice.gatt.connect();
+                        bleService = await bleServer.getPrimaryService(SERVICE_UUID);
+                        console.log("✓ Verbunden nach Dialog mit:", bleDevice.name);
+                        return true;
+                    } catch (dialogError) {
+                        console.error("Dialog connection failed:", dialogError);
+                        if (dialogError.name !== "NotFoundError") {
+                            showError("Verbindung fehlgeschlagen - Bitte neu starten");
+                        }
+                        return false;
+                    }
+                }
+                
+                if (error.name !== "NotFoundError") {
+                    showError("Verbindung fehlgeschlagen");
+                }
+                return false;
+            }
+        }
+        
         async function disconnectBLE() {
             try {
                 if (bleDevice?.gatt?.connected) {
