@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+ /* ===== aus V4_0 ersetzt durch 2 Zeilen in V4_1:     ===== */
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="FB Meisdorf">
     <meta name="theme-color" content="#000000">
@@ -250,7 +253,17 @@
         // ===== KONSTANTEN =====
         //const SERVICE_UUID = "180A"; //Aus V3_8
          const SERVICE_UUID = "0000180a-0000-1000-8000-00805f9b34fb";  // ← Vollständige UUID -->neu V4_0
-        const CHAR_UUIDS = ["2A58", "2A59", "2A5A", "2A5B", "2A5C", "2A5D", "2A5E", "2A5F"];
+        //const CHAR_UUIDS = ["2A58", "2A59", "2A5A", "2A5B", "2A5C", "2A5D", "2A5E", "2A5F"]; // Aus V4_0
+        const CHAR_UUIDS = [
+            "00002a58-0000-1000-8000-00805f9b34fb",
+            "00002a59-0000-1000-8000-00805f9b34fb",
+            "00002a5a-0000-1000-8000-00805f9b34fb",
+            "00002a5b-0000-1000-8000-00805f9b34fb",
+            "00002a5c-0000-1000-8000-00805f9b34fb",
+            "00002a5d-0000-1000-8000-00805f9b34fb",
+            "00002a5e-0000-1000-8000-00805f9b34fb",
+            "00002a5f-0000-1000-8000-00805f9b34fb"
+        ]; // ← Vollständige UUIDs -->neu V4_1
         const STATE_AUTO = 0;
         const STATE_AN = 1;
         const STATE_AUS = 2;
